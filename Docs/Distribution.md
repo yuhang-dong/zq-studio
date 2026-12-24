@@ -6,7 +6,7 @@ A maintainer with Developer ID access signs on a Mac using the team already conf
 
 ## Build from a clean revision
 
-1. Update the app version and build number in `Resources/Info.plist`, the server version in `Sources/ZQTools/Server.swift`, and the matching notes under `Docs/Releases/`.
+1. Update the app version and build number in `Resources/Info.plist`, the server version in `Sources/ZQTools/Server.swift`, and the matching notes under `Docs/Releases/`. Record the final archive size and SHA-256 in those notes after notarization, before tagging.
 2. Test on Apple silicon with macOS 15 or later, a Swift 6.3 toolchain, and the Metal compiler. To avoid embedding a home directory in SwiftPM resource paths, build the committed tree under a disposable directory.
 
 ```sh
@@ -43,21 +43,33 @@ The export uses Xcode's notarized product and verifies the resulting ZIP after e
 
 Push the matching version tag to start the release checks. Inspect the draft and upload the ZIP and its SHA-256 sidecar from `dist/notarized/`. Verify both files after downloading from the draft, then publish. Keep the original archive and check the public asset again.
 
+The [release event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release) runs at the tag. Before publishing, verify that the tag matches the reviewed commit and add that exact tag to the [deployment rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#deployment-branches-and-tags) for `github-pages`. Leave the existing `main` rule in place. To rebuild from the current site code independently, run the Pages workflow on `main`.
+
 ```sh
+set -eu
 tag="v$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
 file="ZQStudio-${tag#v}-macos-arm64.zip"
 gh release upload "$tag" "dist/notarized/$file" "dist/notarized/$file.sha256"
 check=$(mktemp -d)
 gh release download "$tag" --dir "$check" --pattern "$file*"
 cmp "dist/notarized/$file" "$check/$file"
+cmp "dist/notarized/$file.sha256" "$check/$file.sha256"
 python3 Scripts/package-release.py --verify "$check/$file" --tag "$tag" --distribution-team "$APPLE_TEAM_ID" --live
 gh release edit "$tag" --draft=false --latest
+url="https://github.com/yuhang-dong/zq-studio/releases/download/$tag/$file"
+curl -fsSL --retry 3 "$url" -o "$check/public.zip"
+curl -fsSL --retry 3 "$url.sha256" -o "$check/public.zip.sha256"
+cmp "$check/$file" "$check/public.zip"
+cmp "$check/$file.sha256" "$check/public.zip.sha256"
 ```
+
+The [published download check](../.github/workflows/verify-download.yml) fetches the files anonymously on a clean macOS 15 runner. It compares them with the digest committed in the tagged release notes, verifies Apple's ticket and Gatekeeper acceptance, then starts the packaged MCP server without models. It also accepts a published version through manual dispatch. This check does not exercise Metal inference.
 
 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) uses the Pages workflow on main and published releases. It renders all five localized routes. The download button points at a matching public ZIP only when both assets are present. Before the first release, it links to build instructions. To preview locally with the same release data, run the following commands.
 
 ```sh
-gh api 'repos/yuhang-dong/zq-studio/releases?per_page=100' --jq 'map(select(.draft == false and .prerelease == false)) | first // {}' > /tmp/zqstudio-release.json
-python3 Site/build.py --release-json /tmp/zqstudio-release.json
+metadata=$(mktemp)
+gh api 'repos/yuhang-dong/zq-studio/releases?per_page=100' --jq 'map(select(.draft == false and .prerelease == false)) | first // {}' > "$metadata"
+python3 Site/build.py --release-json "$metadata"
 python3 -m http.server 8090 --bind 127.0.0.1 --directory dist/site
 ```

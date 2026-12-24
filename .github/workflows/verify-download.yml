@@ -1,0 +1,55 @@
+name: Verify published download
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published version tag to verify
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: macos-15
+    timeout-minutes: 12
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check the release version and minimum supported platform
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(uname -m)" = arm64
+          test "$(sw_vers -productVersion | cut -d. -f1)" = 15
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - name: Download anonymously and compare both assets with the digest in the tag
+        run: |
+          set -euo pipefail
+          file="ZQStudio-${TAG#v}-macos-arm64.zip"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG"
+          for name in "$file" "$file.sha256"; do
+            curl -fsSL --proto '=https' --proto-redir '=https' --retry 4 --max-time 90 \
+              "$url/$name" -o "$RUNNER_TEMP/$name"
+          done
+          digest=$(shasum -a 256 "$RUNNER_TEMP/$file" | cut -d' ' -f1)
+          grep -Fxq "$digest" "Docs/Releases/$TAG.md"
+          printf '%s  %s\n' "$digest" "$file" | cmp - "$RUNNER_TEMP/$file.sha256"
+          echo "ARCHIVE=$RUNNER_TEMP/$file" >> "$GITHUB_ENV"
+      - name: Verify Apple notarization and Gatekeeper acceptance on a clean Mac
+        run: |
+          app="$RUNNER_TEMP/inspect/ZQStudio.app"
+          ditto -x -k "$ARCHIVE" "$RUNNER_TEMP/inspect"
+          codesign --verify --deep --strict "$app"
+          xcrun stapler validate "$app"
+          syspolicy_check distribution "$app"
+          spctl --assess --type execute --verbose=2 "$app"
+      - name: Exercise the shipped MCP executable without a model installation
+        run: python3 Scripts/package-release.py --verify "$ARCHIVE" --tag "$TAG"
