@@ -1,4 +1,4 @@
-# ZQStudio 0.1.0 本机验收记录
+# ZQStudio 0.1.1 本机验收记录
 
 2026 年 12 月 23–24 日在 Apple M4、32 GB 统一内存、macOS 26.6.2 上验证。使用 Swift 6.3.3 的 Release 构建，MLX 选择 Metal GPU。所有示范配音使用独立数据目录，[中英文试听样本](../Site/assets/samples/)不会写入首次启动的音色库。应用 ZIP 单独分发，不包含模型权重或示范录音。
 
@@ -33,7 +33,9 @@ ZQ Air，留一点安静给自己。
 
 ## 正式发行包
 
-应用、MCP 服务和推理进程均使用 Developer ID Application 签名，并启用强化运行时和可信时间戳。通过 Xcode 上传至 Apple 公证后，重新导出并解压 ZIP，`stapler validate` 和 `syspolicy_check distribution` 均通过，`spctl` 返回 `accepted`、`Notarized Developer ID`。公证版 ZIP 为 19,111,363 字节。
+应用、MCP 服务和推理进程均使用 Developer ID Application 签名，并启用强化运行时和可信时间戳。通过 Xcode 上传至 Apple 公证后，重新导出并解压 ZIP，`stapler validate` 和 `syspolicy_check distribution` 均通过，`spctl` 返回 `accepted`、`Notarized Developer ID`。公证版 ZIP 为 19,141,286 字节。
+
+运行时依赖检查发现，0.1.0 的推理进程弱链接到 Swift 兼容库，搜索路径包含构建机的 Xcode 目录。0.1.1 改为在应用内携带所需库。将库从测试副本移除，包检查会指出缺失文件。恢复后再次验证，并在未传任务编号时启动推理进程，确认它能进入参数检查并以用法错误码 64 退出。0.1.0 仅保留源码标签，首个公开二进制为 0.1.1。
 
 ## 验证范围
 
