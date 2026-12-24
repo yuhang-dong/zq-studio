@@ -1,0 +1,65 @@
+name: Pages
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - 'Site/**'
+      - 'Resources/ZQStudio.svg'
+      - 'Resources/Info.plist'
+      - 'README*.md'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'Site/**'
+      - 'Resources/ZQStudio.svg'
+      - 'Resources/Info.plist'
+      - 'README*.md'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Render translated pages and verify recordings, links and downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq 'map(select(.draft == false and .prerelease == false)) | first // {}' \
+            > "$RUNNER_TEMP/release.json"
+          python3 Site/build.py --release-json "$RUNNER_TEMP/release.json"
+          node --check Site/assets/studio.js
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+        with:
+          path: dist/site
+  deploy:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

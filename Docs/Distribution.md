@@ -1,0 +1,63 @@
+# Distribution
+
+The macOS workflow checks a locked Swift package, builds the app and exercises the unpacked product with an independent MCP client. These jobs use temporary data and do not download model weights. A version tag matching `Resources/Info.plist` creates an empty release draft after those checks. Development archives stay off the public release.
+
+A maintainer with Developer ID access signs on a Mac using the team already configured in Xcode. The [Developer ID certificate guide](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/) covers local and cloud-managed access. Keep Xcode account credentials, private keys, distribution logs and archives out of source control.
+
+## Build from a clean revision
+
+1. Update the app version and build number in `Resources/Info.plist`, the server version in `Sources/ZQTools/Server.swift`, and the matching notes under `Docs/Releases/`.
+2. Test on Apple silicon with macOS 15 or later, a Swift 6.3 toolchain, and the Metal compiler. To avoid embedding a home directory in SwiftPM resource paths, build the committed tree under a disposable directory.
+
+```sh
+set -eu
+build_root=$(mktemp -d /private/tmp/zqstudio-release.XXXXXXXX)
+git archive HEAD | tar -x -C "$build_root"
+(
+  cd "$build_root"
+  swift test -c release --disable-automatic-resolution -j 6
+  bash Scripts/build-app.sh
+  python3 Scripts/package-release.py --live
+)
+```
+
+The live check runs against local APFS clones of the two recommended models. It checks speech generation in English and Mandarin, review changes, cancellation and result integrity. Install the models on the test Mac first. The developer ZIP uses an ad hoc signature.
+
+## Sign and notarize
+
+Use the ten-character team identifier from Xcode. If several Apple Development identities exist, pass `--identity` with the appropriate identity hash from `security find-identity -v -p codesigning`.
+
+```sh
+python3 Scripts/notarize.py submit --team "$APPLE_TEAM_ID" --app "$build_root/dist/ZQStudio.app"
+```
+
+The script signs an archive for development with hardened runtime enabled on the app and both helpers. Xcode then distributes with the Developer ID method and uploads to the [Apple notary service](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution). Keep the printed archive path. Once Apple accepts the submission, export the same archive.
+
+```sh
+python3 Scripts/notarize.py export "$ARCHIVE" --live
+```
+
+The export uses Xcode's notarized product and verifies the resulting ZIP after extraction. The checks cover all three Developer ID signatures and timestamps, hardened runtime, the team ID, the stapled ticket, macOS distribution policy, Gatekeeper, localization resources, architecture, Metal kernels and MCP calls. Only successful output goes to `dist/notarized/`. For a pending submission, retry the export with the original archive.
+
+## Publish and verify
+
+Push the matching version tag to start the release checks. Inspect the draft and upload the ZIP and its SHA-256 sidecar from `dist/notarized/`. Verify both files after downloading from the draft, then publish. Keep the original archive and check the public asset again.
+
+```sh
+tag="v$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+file="ZQStudio-${tag#v}-macos-arm64.zip"
+gh release upload "$tag" "dist/notarized/$file" "dist/notarized/$file.sha256"
+check=$(mktemp -d)
+gh release download "$tag" --dir "$check" --pattern "$file*"
+cmp "dist/notarized/$file" "$check/$file"
+python3 Scripts/package-release.py --verify "$check/$file" --tag "$tag" --distribution-team "$APPLE_TEAM_ID" --live
+gh release edit "$tag" --draft=false --latest
+```
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) uses the Pages workflow on main and published releases. It renders all five localized routes. The download button points at a matching public ZIP only when both assets are present. Before the first release, it links to build instructions. To preview locally with the same release data, run the following commands.
+
+```sh
+gh api 'repos/yuhang-dong/zq-studio/releases?per_page=100' --jq 'map(select(.draft == false and .prerelease == false)) | first // {}' > /tmp/zqstudio-release.json
+python3 Site/build.py --release-json /tmp/zqstudio-release.json
+python3 -m http.server 8090 --bind 127.0.0.1 --directory dist/site
+```

@@ -1,0 +1,70 @@
+{
+  "name": "English",
+  "title": "Local voiceovers for Mac",
+  "listen": "Listen",
+  "workflow": "Workflow",
+  "lang": "Language",
+  "heading": [
+    "Voiceovers,",
+    "made on",
+    "your Mac."
+  ],
+  "emphasis": "Mac.",
+  "subhead": "Let your agent design the voices. Listen, make a few edits and take the WAV into your cut.",
+  "download": "Download for Mac",
+  "installNote": "Installation notes",
+  "tape": "Yellow ZQStudio cassette marked Take 01",
+  "audition": "One line. Three voices.",
+  "sampleLanguage": "Sample language",
+  "play": "Play",
+  "pause": "Pause",
+  "seek": "Seek",
+  "audioError": "Can't play this sample. Open the WAV file.",
+  "openWav": "Open WAV",
+  "previewLabel": "Generated locally with Qwen3-TTS VoiceDesign",
+  "process": "From a prompt to a take.",
+  "steps": [
+    [
+      "Describe the sound.",
+      "Connect Codex or Claude Code over MCP. Ask it to write a script and try a few voices on the same line."
+    ],
+    [
+      "Pick a voice.",
+      "Listen on your Mac. Save a favorite, adjust a pause or highlight a phrase and leave a note for your agent."
+    ],
+    [
+      "Use the take.",
+      "Ask for a new reading of one line. Compare versions, then export a 24 kHz WAV or let your agent pass the file to your editor."
+    ]
+  ],
+  "tryIt": "Try this with your agent",
+  "copy": "Copy prompt",
+  "copied": "Copied",
+  "copyFallback": "Select and copy the text below.",
+  "prompt": "Use ZQStudio to write a four-line English voiceover for a headphone ad. Use language=english. Try a warm female voice, a clear airy female voice and a deep male voice on the same line. Open the review and wait for my choice. Then save the selected voice and generate the full take with a 400 ms pause after the first line.",
+  "before": "Before you install",
+  "notes": [
+    [
+      "What do I need?",
+      "Use an Apple silicon Mac with macOS 15 or later. Unzip the release and move ZQStudio to Applications before you connect your agent. The ZIP contains the app, its MCP server and the MLX worker. Models are downloaded separately."
+    ],
+    [
+      "How much space do the models take?",
+      "The app downloads its models separately from Hugging Face. VoiceDesign and Base together use about 8.38 GB when shared files are stored once. You can pause downloads or remove models in Settings."
+    ],
+    [
+      "Which languages can I use?",
+      "The interface supports English, Simplified and Traditional Chinese, Japanese and Russian. Choose English or Mandarin for speech, independently of the interface."
+    ],
+    [
+      "What stays on my Mac?",
+      "ZQStudio runs speech synthesis on your Mac and stores recordings, scripts and comments locally. Your agent can read them through MCP. Its own privacy settings apply. Comments become visible when the agent checks for changes."
+    ]
+  ],
+  "checksum": "SHA-256",
+  "docs": "Read the guide",
+  "releases": "All releases",
+  "back": "Back to top",
+  "skip": "Skip to content",
+  "source": "Build from source"
+}

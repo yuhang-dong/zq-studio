@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="$code">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f3">
+  <title>ZQStudio — $title</title>
+  <meta name="description" content="$subhead">
+  <link rel="canonical" href="$canonical">
+  $alternates
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ZQStudio — $title">
+  <meta property="og:description" content="$subhead">
+  <meta property="og:url" content="$canonical">
+  <meta property="og:image" content="${website}assets/take-01.webp">
+  <meta property="og:image:alt" content="$tape">
+  <link rel="icon" href="${assets}ZQStudio.svg" type="image/svg+xml">
+  <link rel="preload" href="${assets}type/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${assets}studio.css">
+  <script src="${assets}studio.js" defer></script>
+</head>
+<body id="top">
+<a href="#main" class="skip">$skip</a>
+<header>
+  <a class="brand" href="#top"><img src="${assets}ZQStudio.svg" alt="" width="42" height="42">ZQStudio</a>
+  <nav>
+    <a class="jump" href="#listen">$listen</a>
+    <a class="jump" href="#workflow">$workflow</a>
+    <a class="github" href="$repo" aria-label="GitHub">
+      <img src="${assets}github.svg" alt="" width="25" height="25">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 13 13 3H4m9 0v9"/></svg>
+    </a>
+    <details id="languages">
+      <summary aria-label="$lang · $name">
+        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M3 8h18M2 12h20M3 16h18"/></svg>
+        $name <svg class="down" viewBox="0 0 14 8" width="12" height="8" aria-hidden="true"><path d="m1 1 6 6 6-6"/></svg>
+      </summary>
+      <div>$languages</div>
+    </details>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="headline">
+    <h1 id="headline">$headline</h1>
+    <img class="tape" fetchpriority="high" src="${assets}take-01.webp" width="1448" height="1086" alt="$tape">
+    <div class="intro">
+      <p>$subhead</p>
+      <a class="cta" href="$buttonURL">
+        <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>
+        $buttonLabel
+      </a>
+      <div class="requirements">macOS 15+ <span>·</span> Apple silicon <span>·</span> <a href="#install">$installNote</a></div>
+    </div>
+  </section>
+  <section id="listen" aria-labelledby="audio-title" data-play="$play" data-pause="$pause" data-default="$sampleDefault">
+    <div class="section-heading">
+      <h2 id="audio-title">$audition</h2>
+      <div role="group" aria-label="$sampleLanguage" class="selector" hidden>
+        <button lang="en" type="button" aria-controls="clips-en" data-set="en">English</button>
+        <button lang="zh" type="button" aria-controls="clips-zh" data-set="zh">中文</button>
+      </div>
+    </div>
+    $samples
+    <p class="credit">$previewLabel · 24 kHz WAV</p>
+  </section>
+  <section id="workflow">
+    <h2>$process</h2>
+    <ol>$steps</ol>
+    <div class="prompt">
+      <div class="prompt-toolbar">
+        <h3>$tryIt</h3>
+        <button type="button" id="copy" hidden data-copied="$copied" data-error="$copyFallback">
+          <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V3c0-1-1-1-2-1H4a2 2 0 0 0-2 2v7c0 1 1 1 2 1"/></svg>
+          <span aria-live="polite">$copy</span>
+        </button>
+      </div>
+      <blockquote>$prompt</blockquote>
+    </div>
+  </section>
+  <section id="install">
+    <div>
+      <h2>$before</h2>
+      <div class="guide-links"><a href="$guide">$docs ↗</a>$checksumLink</div>
+    </div>
+    <div class="answers">$notes</div>
+  </section>
+</main>
+<footer>
+  <a href="#top" class="brand" aria-label="ZQStudio · $back"><img src="${assets}ZQStudio.svg" alt="" width="30" height="30">ZQStudio</a>
+  <a href="$repo/releases">$releases ↗</a>
+  <a href="$repo">GitHub ↗</a>
+</footer>
+</body>
+</html>
