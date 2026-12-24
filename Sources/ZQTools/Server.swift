@@ -3,7 +3,7 @@ import MCP
 import ZQCore
 
 package func serve(_ studio: Studio) async throws {
-    let server = Server(name: "zqstudio", version: "0.1.0", instructions: """
+    let server = Server(name: "zqstudio", version: "0.1.1", instructions: """
         Local ZQStudio audio runtime for Apple Silicon. You write the script and provide voice descriptions.
         Check list_models and list_voices. Design original candidates with design_voices or use synthesize with a voiceId.
         Generation is asynchronous: poll get_job, then get_review. Reuse a requestId on transport retries.

@@ -11,18 +11,21 @@ import sys
 import tempfile
 import zipfile
 
+from swift_runtime import PROGRAMS, validate_runtime
+
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 APP = DIST / "ZQStudio.app"
 INFO = Path("Contents/Info.plist")
 
 
-def check_distribution(app, team):
+def check_distribution(app, team, libraries):
     """Reject a development signature, missing timestamp or unstapled download."""
-    for item in (app, app / "Contents/MacOS/zqstudio-mcp", app / "Contents/MacOS/zqstudio-worker"):
+    helpers = [app / "Contents/MacOS" / name for name in PROGRAMS if name != "ZQStudio"]
+    for item in [app, *helpers, *libraries]:
         details = subprocess.run(["codesign", "-dvvv", item], stderr=subprocess.PIPE, text=True, check=True)
         lines = details.stderr.splitlines()
-        if (f"TeamIdentifier={team}" not in lines or not any("(runtime)" in s for s in lines)
+        if (f"TeamIdentifier={team}" not in lines or (item not in libraries and not any("(runtime)" in s for s in lines))
                 or not any(s.startswith("Authority=Developer ID Application:") for s in lines)
                 or not any(s.startswith("Timestamp=") for s in lines)):
             raise ValueError(f"Invalid Developer ID, team, hardened runtime or timestamp on {item.name}")
@@ -49,8 +52,9 @@ def verify(archive, metadata, live, distribution_team):
         subprocess.run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", app], check=True)
         if metadata != plistlib.loads((app / INFO).read_bytes()):
             raise ValueError("Info.plist does not match the tagged source")
+        libraries = validate_runtime(app)
         if distribution_team:
-            check_distribution(app, distribution_team)
+            check_distribution(app, distribution_team, libraries)
         resources = app / "Contents/Resources"
         for name in ("ZQStudio.icns", "ZQMark.png", "mlx.metallib"):
             if not (resources / name).stat().st_size:
@@ -61,8 +65,13 @@ def verify(archive, metadata, live, distribution_team):
             if source.read_bytes() != (resources / table).read_bytes():
                 raise ValueError(f"Packaged translations differ from the {code} source")
         binaries = app / "Contents/MacOS"
-        for program in ("ZQStudio", "zqstudio-mcp", "zqstudio-worker"):
+        for program in PROGRAMS:
             subprocess.run(["lipo", binaries / program, "-verify_arch", "arm64"], check=True)
+        # The worker must reach its own usage check on a machine without models.
+        # A dyld failure can otherwise escape the offline tests of the MCP server.
+        worker = subprocess.run([binaries / "zqstudio-worker"], cwd=temp, timeout=15)
+        if worker.returncode != 64:
+            raise RuntimeError(f"Expected worker usage error 64 without a job ID, got {worker.returncode}")
         command = [sys.executable, "-u", ROOT / "Scripts/verify-mcp.py", binaries / "zqstudio-mcp"]
         if live:
             command.append("--live")

@@ -41,6 +41,7 @@ for program in ZQStudio zqstudio-worker zqstudio-mcp; do
     install -m 755 "$bin/$program" "$mac/$program"
     strip -S "$mac/$program"
 done
+python3 Scripts/swift_runtime.py --embed "$app"
 for program in zqstudio-worker zqstudio-mcp; do
     codesign --force --sign - --identifier "studio.zq.$program" --timestamp=none "$mac/$program"
 done

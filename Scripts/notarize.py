@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 
+from swift_runtime import PROGRAMS, validate_runtime
+
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVES = ROOT / "dist/archives"
 
@@ -45,12 +47,11 @@ def archive_for_submission(source, team, identity):
     run("ditto", source, app)
     main_id = original["CFBundleIdentifier"]
     executables = app / "Contents/MacOS"
-    expected = {"ZQStudio", "zqstudio-worker", "zqstudio-mcp"}
-    if any(path.is_symlink() for path in app.rglob("*")) or {f.name for f in executables.iterdir()} != expected:
+    if any(path.is_symlink() for path in app.rglob("*")) or {f.name for f in executables.iterdir()} != set(PROGRAMS):
         raise SystemExit("Unexpected links or executables in the application bundle.")
-    for name in ["zqstudio-worker", "zqstudio-mcp", "ZQStudio"]:
-        target = app if name == "ZQStudio" else executables / name
-        identifier = main_id if target == app else "studio.zq." + name
+    nested = validate_runtime(app) + [executables / name for name in PROGRAMS if name != "ZQStudio"]
+    for target in [*nested, app]:
+        identifier = main_id if target == app else "studio.zq." + target.name
         run("codesign", "--force", "--sign", identity, "--options", "runtime", "--timestamp=none",
             "--identifier", identifier, target)
         details = subprocess.run(["codesign", "--display", "-vvv", target], check=True,

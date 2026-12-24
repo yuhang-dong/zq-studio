@@ -1,6 +1,6 @@
 # Distribution
 
-The macOS workflow checks a locked Swift package, builds the app and exercises the unpacked product with an independent MCP client. These jobs use temporary data and do not download model weights. A version tag matching `Resources/Info.plist` creates an empty release draft after those checks. Development archives stay off the public release.
+The macOS workflow checks a locked Swift package, builds the app and exercises the unpacked product with an independent MCP client. These jobs use temporary data and do not download model weights. In parallel, a tag matching `Resources/Info.plist` and release notes containing the archive name and digest reserves a private draft. The draft step never publishes or attaches builds. Use only the verified Developer ID download for publication.
 
 A maintainer with Developer ID access signs on a Mac using the team already configured in Xcode. The [Developer ID certificate guide](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/) covers local and cloud-managed access. Keep Xcode account credentials, private keys, distribution logs and archives out of source control.
 
@@ -37,7 +37,7 @@ The script signs an archive for development with hardened runtime enabled on the
 python3 Scripts/notarize.py export "$ARCHIVE" --live
 ```
 
-The export uses Xcode's notarized product and verifies the resulting ZIP after extraction. The checks cover all three Developer ID signatures and timestamps, hardened runtime, the team ID, the stapled ticket, macOS distribution policy, Gatekeeper, localization resources, architecture, Metal kernels and MCP calls. Only successful output goes to `dist/notarized/`. For a pending submission, retry the export with the original archive.
+The export uses Xcode's notarized product and verifies the resulting ZIP after extraction. It checks the app, helpers and embedded Swift libraries for correct signatures and timestamps. It also checks hardened runtime on executables, the team ID, the stapled ticket, macOS distribution policy, Gatekeeper, localization resources, architecture, Metal kernels and MCP calls. The package check rejects Xcode runpaths and missing Swift libraries, and starts the inference worker with no job ID to verify that it can load without a model. Only successful output goes to `dist/notarized/`. For a pending submission, retry the export with the original archive.
 
 ## Publish and verify
 
