@@ -1,4 +1,4 @@
-# ZQStudio 0.1.1 本机验收记录
+# ZQStudio 0.1.1 验收记录
 
 2026 年 12 月 23–24 日在 Apple M4、32 GB 统一内存、macOS 26.6.2 上验证。使用 Swift 6.3.3 的 Release 构建，MLX 选择 Metal GPU。所有示范配音使用独立数据目录，[中英文试听样本](../Site/assets/samples/)不会写入首次启动的音色库。应用 ZIP 单独分发，不包含模型权重或示范录音。
 
@@ -45,6 +45,11 @@ ZQ Air，留一点安静给自己。
 - 解压 ZIP 后通过 Developer ID 签名、公证票据和 Gatekeeper 检查。独立 stdio 客户端发现 22 个工具，使用两款推荐模型验证普通话及英文语音合成、断开后取回结果、保存音色、读取批注、改稿、确认、取消和同大小模型文件损坏检测。
 - 在隔离目录对轻量版 Base 0.6B 8-bit 执行真实下载、取消、暂停、继续、合成及删除。删除后，其他模型、音色和已合成的录音仍然可用。
 - 在原生窗口验证浅色、深色、缩放、设置快捷键、音色搜索、试听、改停顿和精确选词批注。MCP 回读的批注对应第一版第二句的「慢慢退到远处」，起始字符偏移为 6。
-- 检查了辅助功能树和控件标签，未进行完整的 VoiceOver 语音操作验收。新版菜单在五种语言间切换后保留已选设置和原文。此构建仅在上述机器验证。
+- 检查了辅助功能树和控件标签，未进行完整的 VoiceOver 语音操作验收。新版菜单在五种语言间切换后保留已选设置和原文。界面操作、模型推理和上面的计时数据均来自本机 M4。
+
+## GitHub 独立验证
+
+- [主分支](https://github.com/yuhang-dong/zq-studio/actions/runs/51476289879)和 [v0.1.1 标签](https://github.com/yuhang-dong/zq-studio/actions/runs/51477195151)在 Apple 芯片构建机上通过 Metal 工具检查、Swift 离线测试、应用打包和解压后的 MCP 验证。
+- [macOS 15 下载验收](https://github.com/yuhang-dong/zq-studio/actions/runs/51477472443)在干净的 Apple 芯片机器上匿名下载正式 ZIP 和校验文件，核对标签中的 SHA-256，验证签名、公证票据和 Gatekeeper 放行，启动推理进程并测试 MCP。该任务没有安装模型或执行语音合成。
 
 [复现构建和测试](../README.zh-Hans.md#构建与验证) · [按步骤调用 MCP](MCP.md)
