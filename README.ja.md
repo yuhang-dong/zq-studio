@@ -4,7 +4,9 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a> · <strong>日本語</strong> · <a href="README.ru.md">Русский</a></p>
 
-<p align="center"><a href="https://yuhang-dong.github.io/zq-studio/ja/#listen">6 つの声を聴く</a> · <a href="https://github.com/yuhang-dong/zq-studio/releases">Mac 版をダウンロード</a> · <a href="Docs/MCP.en.md">MCP ガイド</a></p>
+<p align="center"><a href="https://yuhang-dong.github.io/zq-studio/ja/#listen">6 つの声を聴く</a> · <a href="https://github.com/yuhang-dong/zq-studio/releases/download/v0.1.1/ZQStudio-0.1.1-macos-arm64.zip">Mac 版をダウンロード</a> · <a href="Docs/MCP.en.md">MCP ガイド</a></p>
+
+<p align="center">v0.1.1 · ZIP 19.1 MB · Developer ID で署名し、Apple の公証を取得済み · <a href="https://github.com/yuhang-dong/zq-studio/releases/download/v0.1.1/ZQStudio-0.1.1-macos-arm64.zip.sha256">SHA-256</a></p>
 
 **Apple シリコン搭載 Mac で動画にナレーションを。** Codex や Claude Code に原稿と声の作成を依頼し、音声を生成します。Mac のアプリでは声を聴き比べ、言葉や間を直して、コメントを残せます。プロジェクトとタイムラインは普段の動画編集ツールで管理します。
 

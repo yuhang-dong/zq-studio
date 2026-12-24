@@ -65,6 +65,8 @@ cmp "$check/$file.sha256" "$check/public.zip.sha256"
 
 The [published download check](../.github/workflows/verify-download.yml) fetches the files anonymously on a clean macOS 15 runner. It compares them with the digest committed in the tagged release notes, verifies Apple's ticket and Gatekeeper acceptance, then starts the packaged MCP server without models. It also accepts a published version through manual dispatch. This check does not exercise Metal inference.
 
+After verifying the public assets, update the version, ZIP size, download link and checksum link in the five localized README headers. Leave the All Releases links in the installation instructions intact.
+
 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) uses the Pages workflow on main and published releases. It renders all five localized routes. The download button points at a matching public ZIP only when both assets are present. Before the first release, it links to build instructions. To preview locally with the same release data, run the following commands.
 
 ```sh

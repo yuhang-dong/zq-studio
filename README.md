@@ -4,7 +4,9 @@
 
 <p align="center"><strong>English</strong> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a></p>
 
-<p align="center"><a href="https://yuhang-dong.github.io/zq-studio/#listen">Listen to six samples</a> · <a href="https://github.com/yuhang-dong/zq-studio/releases">Download for Mac</a> · <a href="Docs/MCP.en.md">MCP guide</a></p>
+<p align="center"><a href="https://yuhang-dong.github.io/zq-studio/#listen">Listen to six samples</a> · <a href="https://github.com/yuhang-dong/zq-studio/releases/download/v0.1.1/ZQStudio-0.1.1-macos-arm64.zip">Download for Mac</a> · <a href="Docs/MCP.en.md">MCP guide</a></p>
+
+<p align="center">v0.1.1 · 19.1 MB ZIP · Signed with Developer ID and notarized by Apple · <a href="https://github.com/yuhang-dong/zq-studio/releases/download/v0.1.1/ZQStudio-0.1.1-macos-arm64.zip.sha256">SHA-256</a></p>
 
 **Local voiceovers for video on Apple silicon.** Ask Codex or Claude Code to write narration, design voices and produce a WAV. Use the native Mac app to compare reads, edit a line, adjust pauses and leave comments. Your edit and timeline stay in your video editor.
 

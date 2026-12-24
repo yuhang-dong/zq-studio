@@ -4,7 +4,9 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-Hans.md">简体中文</a> · <strong>繁體中文</strong> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a></p>
 
-<p align="center"><a href="https://yuhang-dong.github.io/zq-studio/zh-Hant/#listen">試聽六段樣音</a> · <a href="https://github.com/yuhang-dong/zq-studio/releases">下載 Mac 版</a> · <a href="Docs/MCP.md">MCP 指南</a></p>
+<p align="center"><a href="https://yuhang-dong.github.io/zq-studio/zh-Hant/#listen">試聽六段樣音</a> · <a href="https://github.com/yuhang-dong/zq-studio/releases/download/v0.1.1/ZQStudio-0.1.1-macos-arm64.zip">下載 Mac 版</a> · <a href="Docs/MCP.md">MCP 指南</a></p>
+
+<p align="center">v0.1.1 · ZIP 19.1 MB · 已使用 Developer ID 簽署並通過 Apple 公證 · <a href="https://github.com/yuhang-dong/zq-studio/releases/download/v0.1.1/ZQStudio-0.1.1-macos-arm64.zip.sha256">SHA-256</a></p>
 
 **在搭載 Apple 晶片的 Mac 上為影片配音。** 讓 Codex、Claude Code 等個人 Agent 撰寫旁白、設計音色、合成語音。你在原生 macOS 視窗裡試聽、挑選、修改文字、調整停頓和新增批註。剪輯專案與時間軸留在 Editroom 等剪輯軟體裡。
 

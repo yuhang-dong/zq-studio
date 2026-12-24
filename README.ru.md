@@ -4,7 +4,9 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <strong>Русский</strong></p>
 
-<p align="center"><a href="https://yuhang-dong.github.io/zq-studio/ru/#listen">Послушать шесть примеров</a> · <a href="https://github.com/yuhang-dong/zq-studio/releases">Скачать для Mac</a> · <a href="Docs/MCP.en.md">Руководство по MCP</a></p>
+<p align="center"><a href="https://yuhang-dong.github.io/zq-studio/ru/#listen">Послушать шесть примеров</a> · <a href="https://github.com/yuhang-dong/zq-studio/releases/download/v0.1.1/ZQStudio-0.1.1-macos-arm64.zip">Скачать для Mac</a> · <a href="Docs/MCP.en.md">Руководство по MCP</a></p>
+
+<p align="center">v0.1.1 · ZIP 19,1 МБ · Приложение подписано сертификатом Developer ID и прошло нотариальную проверку Apple · <a href="https://github.com/yuhang-dong/zq-studio/releases/download/v0.1.1/ZQStudio-0.1.1-macos-arm64.zip.sha256">SHA-256</a></p>
 
 **Локальная озвучка видео на Mac с чипом Apple.** Попросите Codex или Claude Code написать текст, предложить голоса и создать WAV. В приложении для macOS можно сравнить варианты, поправить фразу или паузу и оставить комментарий. Проект и монтажная шкала остаются в вашем видеоредакторе.
 
